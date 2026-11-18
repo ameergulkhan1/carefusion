@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
 const passwordController = require('../controllers/passwordController');
-const { authenticate, authorize } = require('../middleware/authMiddleware');
+const { authenticate } = require('../middleware/authMiddleware');
+const upload = require('../middleware/upload.middleware');
 const {
   registerValidation,
   loginValidation,
@@ -23,11 +24,14 @@ router.get('/verify-email/:token', authController.verifyEmail);
 router.post('/forgot-password', forgotPasswordValidation, validate, passwordController.forgotPassword);
 router.post('/reset-password/:token', resetPasswordValidation, validate, passwordController.resetPassword);
 
-// Protected routes - require authentication
+// Protected routes
 router.use(authenticate);
 
 router.post('/logout', authController.logout);
 router.get('/me', authController.getMe);
 router.post('/change-password', changePasswordValidation, validate, passwordController.changePassword);
+
+// Onboarding route for uploading documents
+router.post('/onboarding', upload.array('documents', 5), authController.submitOnboarding);
 
 module.exports = router;

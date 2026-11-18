@@ -21,7 +21,7 @@ import Login from './modules/01-authentication/pages/Login/Login';
 import Register from './modules/01-authentication/pages/Register/Register';
 import ForgotPassword from './modules/01-authentication/pages/ForgotPassword/ForgotPassword';
 import RoleSelection from './modules/01-authentication/pages/RoleSelection/RoleSelection';
-
+import Onboarding from './modules/01-authentication/pages/Onboarding/Onboarding';
 // Module 2: Patient Profile
 import PatientProfile from './modules/02-patient-profile/pages/PatientProfile/PatientProfile';
 import PatientProfileTest from './modules/02-patient-profile/pages/PatientProfile/PatientProfileTest';
@@ -135,7 +135,8 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/select-role" element={<RoleSelection />} />
-          </Route>
+          
+          <Route path="/onboarding" element={<Onboarding />} /></Route> 
 
           {/* Protected Dashboard Routes */}
           <Route element={<PrivateRoute />}>

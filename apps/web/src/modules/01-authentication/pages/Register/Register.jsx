@@ -37,26 +37,22 @@ const Register = () => {
   const validateForm = () => {
     const newErrors = {};
     
-    // Full Name validation
     if (!formData.fullName.trim()) {
       newErrors.fullName = 'Full name is required';
     } else if (formData.fullName.trim().length < 3) {
       newErrors.fullName = 'Name must be at least 3 characters';
     }
     
-    // Email validation
     if (!formData.email) {
       newErrors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = 'Please enter a valid email address';
     }
     
-    // Phone validation
     if (formData.phone && !/^[0-9]{10}$/.test(formData.phone.replace(/[^0-9]/g, ''))) {
       newErrors.phone = 'Please enter a valid 10-digit phone number';
     }
     
-    // Date of Birth validation
     if (formData.dateOfBirth) {
       const age = new Date().getFullYear() - new Date(formData.dateOfBirth).getFullYear();
       if (age < 13) {
@@ -64,7 +60,6 @@ const Register = () => {
       }
     }
     
-    // Password validation
     if (!formData.password) {
       newErrors.password = 'Password is required';
     } else if (formData.password.length < 8) {
@@ -73,14 +68,12 @@ const Register = () => {
       newErrors.password = 'Password must contain uppercase, lowercase, and number';
     }
     
-    // Confirm Password validation
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = 'Please confirm your password';
     } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match';
     }
     
-    // Terms acceptance validation
     if (!formData.acceptTerms) {
       newErrors.acceptTerms = 'You must accept the terms and conditions';
     }
@@ -97,29 +90,28 @@ const Register = () => {
     setLoading(true);
     
     try {
-      // Call auth context register
       const data = await registerUser(formData);
       
-      // Show success message
-      alert('Account created successfully!');
+      // ✅ CHANGED LOGIC HERE
+      if (['doctor', 'pharmacy', 'lab'].includes(formData.role)) {
+        alert('Account created! Please complete your professional verification.');
+        navigate('/onboarding');
+      } else {
+        alert('Account created successfully!');
+        navigate('/dashboard');
+      }
       
-      // Navigate to dashboard which will redirect based on role
-      navigate('/dashboard');
     } catch (error) {
       console.error('Registration error:', error);
-      
-      // Handle error response
       const errorMessage = error.response?.data?.message || 'Registration failed. Please try again.';
       
       if (error.response?.data?.errors) {
-        // Handle validation errors
         const backendErrors = {};
         error.response.data.errors.forEach(err => {
           backendErrors[err.field] = err.message;
         });
         setErrors(backendErrors);
       } else {
-        // Show general error
         alert(errorMessage);
       }
     } finally {
@@ -138,7 +130,14 @@ const Register = () => {
       const idToken = await result.user.getIdToken();
 
       await loginWithGoogle({ idToken, role: formData.role });
-      navigate('/dashboard');
+      
+      // ✅ CHANGED LOGIC HERE
+      if (['doctor', 'pharmacy', 'lab'].includes(formData.role)) {
+        navigate('/onboarding');
+      } else {
+        navigate('/dashboard');
+      }
+      
     } catch (error) {
       console.error('Google sign-up error:', error);
       const message = error.response?.data?.message || 'Google sign-up failed. Please try again.';
@@ -154,12 +153,10 @@ const Register = () => {
     
     setFormData({ ...formData, [name]: newValue });
     
-    // Update password strength
     if (name === 'password') {
       setPasswordStrength(calculatePasswordStrength(value));
     }
     
-    // Clear error when user starts typing
     if (errors[name]) {
       setErrors({ ...errors, [name]: '' });
     }
@@ -183,7 +180,6 @@ const Register = () => {
       <div className="auth-modal register-modal">
         <div className="auth-modal-header">
           <h2>Create Your Account</h2>
-          {/* UPDATED: Changed ClinixSol to CareFusion */}
           <p>Join thousands using CareFusion for better healthcare</p>
         </div>
 
@@ -380,7 +376,6 @@ const Register = () => {
         </div>
 
         <div className="auth-meta">
-          {/* UPDATED: Changed ClinixSol to CareFusion */}
           <p>Protected by reCAPTCHA and subject to the CareFusion <Link to="/privacy">Privacy Policy</Link> and <Link to="/terms">Terms of Service</Link>.</p>
         </div>
       </div>

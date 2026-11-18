@@ -25,8 +25,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ['active', 'pending_approval', 'rejected', 'suspended', 'inactive'],
     default: function() {
-      // Lab/Laboratory users require approval, others are active by default
-      return (this.role === 'lab' || this.role === 'laboratory') ? 'pending_approval' : 'active';
+      // Doctors, Pharmacies, and Labs require admin approval. Patients are active immediately.
+      return ['doctor', 'lab', 'laboratory', 'pharmacy'].includes(this.role) 
+        ? 'pending_approval' 
+        : 'active';
     }
   },
   approvedBy: {
@@ -57,6 +59,15 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: true
   },
+  // Stores the onboarding documents submitted by professionals
+  onboardingDetails: {
+    clinicName: String,
+    clinicAddress: String,
+    licenseNumber: String,
+    experienceYears: Number,
+    documentUrls: [String],
+    submittedAt: Date
+  },
   refreshToken: {
     type: String,
     select: false
@@ -78,28 +89,21 @@ const userSchema = new mongoose.Schema({
   toObject: { virtuals: true }
 });
 
-// Hash password before saving
 userSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();
-  
   const salt = await bcrypt.genSalt(parseInt(process.env.BCRYPT_ROUNDS) || 10);
   this.password = await bcrypt.hash(this.password, salt);
   next();
 });
 
-// Compare password method
 userSchema.methods.comparePassword = async function(candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };
 
-// Create password reset token
 userSchema.methods.createPasswordResetToken = function() {
   const resetToken = Math.random().toString(36).substring(2, 15);
-  this.passwordResetToken = require('crypto')
-    .createHash('sha256')
-    .update(resetToken)
-    .digest('hex');
-  this.passwordResetExpires = Date.now() + 3600000; // 1 hour
+  this.passwordResetToken = require('crypto').createHash('sha256').update(resetToken).digest('hex');
+  this.passwordResetExpires = Date.now() + 3600000;
   return resetToken;
 };
 

@@ -28,6 +28,16 @@ export const authService = {
     return response.data;
   },
 
+  // ✅ NEW: Submit onboarding details and files
+  submitOnboarding: async (formData) => {
+    const response = await api.post('/auth/onboarding', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
   logout: () => {
     localStorage.removeItem('token');
     localStorage.removeItem('accessToken');

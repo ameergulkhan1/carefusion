@@ -84,6 +84,7 @@ import PatientRecordsSharing from './modules/10-communication/pages/PatientRecor
 import Collaboration from './modules/10-communication/pages/Collaboration/Collaboration';
 
 // Module 11: Admin Dashboard
+import AdminVerifications from './modules/11-admin-dashboard/pages/AdminVerifications/AdminVerifications';
 import Dashboard from './modules/11-admin-dashboard/pages/Dashboard/Dashboard';
 import DoctorDashboard from './modules/11-admin-dashboard/pages/DoctorDashboard/DoctorDashboard';
 import PharmacyDashboard from './modules/11-admin-dashboard/pages/PharmacyDashboard/PharmacyDashboard';
@@ -245,6 +246,7 @@ function App() {
 
               {/* Admin Routes */}
               <Route element={<RoleBasedRoute allowedRoles={['admin']} />}>
+                <Route path="/admin/verifications" element={<AdminVerifications />} />
                 <Route path="/admin/dashboard" element={<Dashboard />} />
                 <Route path="/admin/users" element={<EnhancedUserManagement />} />
                 <Route path="/admin/doctors" element={<EnhancedUserManagement />} />

@@ -75,6 +75,7 @@ app.get('/', (req, res) => {
 app.get('/health', (req, res) => res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() }));
 
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/admin', require('./routes/admin.routes')); 
 app.use('/api/patients', require('./routes/patient.routes'));
 app.use('/api/appointments', require('./routes/appointment.routes'));
 app.use('/api/prescriptions', require('./routes/prescription.routes'));

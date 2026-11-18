@@ -21,6 +21,26 @@ export const adminService = {
     return response.data;
   },
 
+  /* ===================== PROFESSIONAL VERIFICATION (NEW) ===================== */
+  
+  // Get all users (Doctors, Pharmacies, Labs) pending Admin approval
+  getPendingVerifications: async () => {
+    const response = await api.get('/admin/pending');
+    return response.data;
+  },
+
+  // Approve a professional's account
+  approveUser: async (userId) => {
+    const response = await api.put(`/admin/approve/${userId}`);
+    return response.data;
+  },
+
+  // Reject a professional's account with a reason
+  rejectUser: async (userId, reason) => {
+    const response = await api.put(`/admin/reject/${userId}`, { reason });
+    return response.data;
+  },
+
   /* ===================== APPOINTMENTS & CONSULTATIONS ===================== */
 
   // Get all appointments with filters
@@ -192,12 +212,6 @@ export const adminService = {
   // Verify doctor credentials
   verifyDoctor: async (doctorId, verificationData) => {
     const response = await api.put(`/admin/doctors/${doctorId}/verify`, verificationData);
-    return response.data;
-  },
-
-  // Get pending doctor verifications
-  getPendingVerifications: async () => {
-    const response = await api.get('/admin/doctors/pending-verification');
     return response.data;
   },
 

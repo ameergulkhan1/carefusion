@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../../../hooks/useAuth';
 import communicationService from '../../services/communicationService';
+import NewCollaborationForm from './NewCollaborationForm';
 import './Collaboration.css';
 
 const Collaboration = () => {
@@ -12,149 +13,93 @@ const Collaboration = () => {
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(true);
   const [showNewCollaboration, setShowNewCollaboration] = useState(false);
-  const [newCollaborationData, setNewCollaborationData] = useState({
-    patientId: '',
-    collaboratingDoctorIds: [],
-    diagnosis: '',
-    initialPlan: ''
-  });
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
 
-  // Load collaborations on mount
   useEffect(() => {
     const loadCollaborations = async () => {
       try {
         setLoading(true);
         const response = await communicationService.getPatientCollaborations('');
-        const colls = Array.isArray(response?.data) ? response.data : 
-                     response?.collaborations ? response.collaborations : [];
+        const colls = Array.isArray(response?.data)
+          ? response.data
+          : response?.collaborations || [];
         setCollaborations(colls);
         setError(null);
       } catch (err) {
         console.error('Failed to load collaborations:', err);
-        setError('Failed to load collaborations');
+        setError(err?.response?.data?.message || 'Failed to load collaborations');
       } finally {
         setLoading(false);
       }
     };
-
-    if (user) {
-      loadCollaborations();
-    }
+    if (user) loadCollaborations();
   }, [user]);
 
-  // Load treatment plan and comments when collaboration is selected
   useEffect(() => {
     const loadCollaborationDetails = async () => {
       if (!selectedCollaboration) return;
-
+      const id = selectedCollaboration._id || selectedCollaboration.id;
       try {
-        const planResponse = await communicationService.updateTreatmentPlan(
-          selectedCollaboration._id || selectedCollaboration.id,
-          {}
-        );
-        setTreatmentPlan(planResponse?.data || planResponse);
+        const getter =
+          communicationService.getCollaborationById ||
+          ((cid) => communicationService.updateTreatmentPlan(cid, {}));
+        const planResponse = await getter(id);
+        setTreatmentPlan(planResponse?.data || planResponse || null);
 
-        const commentsResponse = await communicationService.getPlanComments(
-          selectedCollaboration._id || selectedCollaboration.id
-        );
-        const commentsList = Array.isArray(commentsResponse?.data) ? commentsResponse.data : 
-                            commentsResponse?.comments ? commentsResponse.comments : [];
+        const commentsResponse = await communicationService.getPlanComments(id);
+        const commentsList = Array.isArray(commentsResponse?.data)
+          ? commentsResponse.data
+          : commentsResponse?.comments || [];
         setComments(commentsList);
       } catch (err) {
         console.error('Failed to load details:', err);
-        setError('Failed to load collaboration details');
+        setError(err?.response?.data?.message || 'Failed to load collaboration details');
       }
     };
-
     loadCollaborationDetails();
   }, [selectedCollaboration]);
 
-  const handleCreateCollaboration = async () => {
-    if (!newCollaborationData.patientId || !newCollaborationData.collaboratingDoctorIds.length) {
-      setError('Please fill in all required fields');
-      return;
-    }
-
-    try {
-      const response = await communicationService.createCollaboration({
-        patientId: newCollaborationData.patientId,
-        collaboratingDoctors: newCollaborationData.collaboratingDoctorIds,
-        diagnosis: newCollaborationData.diagnosis,
-        initialTreatmentPlan: newCollaborationData.initialPlan
-      });
-
-      const newCollab = response?.data || response;
-      setCollaborations([...collaborations, newCollab]);
-      setShowNewCollaboration(false);
-      setNewCollaborationData({
-        patientId: '',
-        collaboratingDoctorIds: [],
-        diagnosis: '',
-        initialPlan: ''
-      });
-      setSuccess('Collaboration created successfully');
-      setTimeout(() => setSuccess(null), 3000);
-    } catch (err) {
-      console.error('Failed to create collaboration:', err);
-      setError('Failed to create collaboration');
-    }
+  const handleCreated = (created) => {
+    if (created) setCollaborations((prev) => [...prev, created]);
+    setShowNewCollaboration(false);
+    setSuccess('Collaboration created successfully');
+    setTimeout(() => setSuccess(null), 3000);
   };
 
   const handleAddComment = async () => {
     if (!newComment.trim() || !selectedCollaboration) return;
-
+    const id = selectedCollaboration._id || selectedCollaboration.id;
     try {
-      const response = await communicationService.addPlanComment(
-        selectedCollaboration._id || selectedCollaboration.id,
-        newComment
-      );
-
+      const response = await communicationService.addPlanComment(id, newComment);
       const newCommentObj = response?.data || {
         text: newComment,
-        author: user?.name || user?.fullName,
+        author: user?.fullName || user?.name,
         createdAt: new Date(),
-        authorId: user?._id || user?.id
+        authorId: user?._id || user?.id,
       };
-
-      setComments([...comments, newCommentObj]);
+      setComments((prev) => [...prev, newCommentObj]);
       setNewComment('');
       setSuccess('Comment added successfully');
       setTimeout(() => setSuccess(null), 2000);
     } catch (err) {
       console.error('Failed to add comment:', err);
-      setError('Failed to add comment');
+      setError(err?.response?.data?.message || 'Failed to add comment');
     }
   };
 
-  const updateTreatmentPlan = async (updatedPlan) => {
-    if (!selectedCollaboration) return;
-
-    try {
-      await communicationService.updateTreatmentPlan(
-        selectedCollaboration._id || selectedCollaboration.id,
-        updatedPlan
-      );
-
-      setTreatmentPlan(updatedPlan);
-      setSuccess('Treatment plan updated successfully');
-      setTimeout(() => setSuccess(null), 2000);
-    } catch (err) {
-      console.error('Failed to update plan:', err);
-      setError('Failed to update plan');
-    }
-  };
-
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('en-US', {
+  const formatDate = (date) =>
+    new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
-  };
+
+  const patientLabel = (collab) =>
+    collab?.patientName || collab?.patient?.fullName || collab?.patient?.name || 'Unknown patient';
+  const doctorLabel = (doc) => doc?.fullName || doc?.name || 'Doctor';
 
   return (
     <div className="collaboration-container">
@@ -162,7 +107,7 @@ const Collaboration = () => {
         <h2>Treatment Plan Collaboration</h2>
         <button
           className="btn-new-collab"
-          onClick={() => setShowNewCollaboration(!showNewCollaboration)}
+          onClick={() => setShowNewCollaboration((v) => !v)}
         >
           + New Collaboration
         </button>
@@ -172,7 +117,7 @@ const Collaboration = () => {
       {success && <div className="alert alert-success">{success}</div>}
 
       <div className="collab-layout">
-        {/* Collaborations List */}
+        {/* Sidebar list */}
         <div className="collabs-sidebar">
           <div className="collabs-header">
             <h3>Active Collaborations</h3>
@@ -184,29 +129,40 @@ const Collaboration = () => {
           ) : collaborations.length === 0 ? (
             <div className="empty-state">
               <p>No active collaborations</p>
-              <p className="text-muted">Start a new collaboration to work with other providers</p>
+              <p className="text-muted">
+                Start a new collaboration to work with other providers
+              </p>
             </div>
           ) : (
             <div className="collabs-list">
-              {collaborations.map(collab => (
+              {collaborations.map((collab) => (
                 <div
                   key={collab._id || collab.id}
-                  className={`collab-item ${selectedCollaboration?._id === collab._id || selectedCollaboration?.id === collab.id ? 'active' : ''}`}
+                  className={`collab-item ${
+                    (selectedCollaboration?._id || selectedCollaboration?.id) ===
+                    (collab._id || collab.id)
+                      ? 'active'
+                      : ''
+                  }`}
                   onClick={() => setSelectedCollaboration(collab)}
                 >
                   <div className="collab-item-header">
-                    <h4>{collab.patientName || collab.patient?.name}</h4>
-                    <span className={`status-badge status-${collab.status}`}>{collab.status}</span>
+                    <h4>{patientLabel(collab)}</h4>
+                    <span className={`status-badge status-${collab.status}`}>
+                      {collab.status}
+                    </span>
                   </div>
                   <p className="diagnosis">{collab.diagnosis}</p>
                   <div className="collaborators">
-                    {collab.collaboratingDoctors?.slice(0, 2).map(doc => (
+                    {collab.collaboratingDoctors?.slice(0, 2).map((doc) => (
                       <span key={doc._id || doc.id} className="collaborator-badge">
-                        {doc.name?.split(' ')[0]}
+                        {doctorLabel(doc).split(' ')[0]}
                       </span>
                     ))}
                     {collab.collaboratingDoctors?.length > 2 && (
-                      <span className="more-badge">+{collab.collaboratingDoctors.length - 2}</span>
+                      <span className="more-badge">
+                        +{collab.collaboratingDoctors.length - 2}
+                      </span>
                     )}
                   </div>
                   <small className="last-updated">
@@ -218,53 +174,18 @@ const Collaboration = () => {
           )}
         </div>
 
-        {/* Collaboration Details */}
+        {/* Details or form */}
         <div className="collab-details">
-          {showNewCollaboration && (
-            <div className="new-collab-form">
-              <h3>Start New Collaboration</h3>
-              <input
-                type="text"
-                placeholder="Patient ID"
-                value={newCollaborationData.patientId}
-                onChange={(e) => setNewCollaborationData({ ...newCollaborationData, patientId: e.target.value })}
-                className="form-input"
-              />
-              <input
-                type="text"
-                placeholder="Collaborating Doctors (comma-separated IDs)"
-                onChange={(e) => setNewCollaborationData({
-                  ...newCollaborationData,
-                  collaboratingDoctorIds: e.target.value.split(',').map(id => id.trim()).filter(Boolean)
-                })}
-                className="form-input"
-              />
-              <input
-                type="text"
-                placeholder="Diagnosis"
-                value={newCollaborationData.diagnosis}
-                onChange={(e) => setNewCollaborationData({ ...newCollaborationData, diagnosis: e.target.value })}
-                className="form-input"
-              />
-              <textarea
-                placeholder="Initial Treatment Plan"
-                value={newCollaborationData.initialPlan}
-                onChange={(e) => setNewCollaborationData({ ...newCollaborationData, initialPlan: e.target.value })}
-                className="form-input form-textarea"
-                rows="5"
-              />
-              <div className="form-buttons">
-                <button onClick={handleCreateCollaboration} className="btn-primary">Create</button>
-                <button onClick={() => setShowNewCollaboration(false)} className="btn-secondary">Cancel</button>
-              </div>
-            </div>
-          )}
-
-          {selectedCollaboration && !showNewCollaboration && (
+          {showNewCollaboration ? (
+            <NewCollaborationForm
+              onCreated={handleCreated}
+              onCancel={() => setShowNewCollaboration(false)}
+            />
+          ) : selectedCollaboration ? (
             <>
               <div className="details-header">
                 <div className="patient-info">
-                  <h2>{selectedCollaboration.patientName || selectedCollaboration.patient?.name}</h2>
+                  <h2>{patientLabel(selectedCollaboration)}</h2>
                   <p className="diagnosis-label">{selectedCollaboration.diagnosis}</p>
                 </div>
                 <div className="collab-status">
@@ -274,14 +195,13 @@ const Collaboration = () => {
                 </div>
               </div>
 
-              {/* Collaborators */}
               <div className="section collaborators-section">
                 <h3>Healthcare Team</h3>
                 <div className="collaborators-grid">
-                  {selectedCollaboration.collaboratingDoctors?.map(doc => (
+                  {selectedCollaboration.collaboratingDoctors?.map((doc) => (
                     <div key={doc._id || doc.id} className="collaborator-card">
-                      <h4>{doc.name}</h4>
-                      <p className="specialty">{doc.specialty}</p>
+                      <h4>{doctorLabel(doc)}</h4>
+                      <p className="specialty">{doc.specialty || 'Provider'}</p>
                       <p className="contact">
                         <a href={`mailto:${doc.email}`}>{doc.email}</a>
                       </p>
@@ -290,7 +210,6 @@ const Collaboration = () => {
                 </div>
               </div>
 
-              {/* Treatment Plan */}
               <div className="section treatment-plan-section">
                 <div className="section-header">
                   <h3>Treatment Plan</h3>
@@ -299,7 +218,9 @@ const Collaboration = () => {
                 <div className="plan-content">
                   {treatmentPlan ? (
                     <div className="plan-text">
-                      {treatmentPlan.plan || treatmentPlan.description || selectedCollaboration.initialTreatmentPlan}
+                      {treatmentPlan.plan ||
+                        treatmentPlan.description ||
+                        selectedCollaboration.initialTreatmentPlan}
                     </div>
                   ) : (
                     <p className="no-plan">No treatment plan yet</p>
@@ -307,20 +228,23 @@ const Collaboration = () => {
                 </div>
               </div>
 
-              {/* Comments/Discussion */}
               <div className="section comments-section">
                 <h3>Team Discussion</h3>
                 <div className="comments-list">
                   {comments.length === 0 ? (
-                    <p className="no-comments">No comments yet. Start the discussion!</p>
+                    <p className="no-comments">
+                      No comments yet. Start the discussion!
+                    </p>
                   ) : (
                     comments.map((comment, index) => (
-                      <div key={index} className="comment">
+                      <div key={comment._id || index} className="comment">
                         <div className="comment-header">
                           <strong>{comment.author || comment.authorId}</strong>
                           <small>{formatDate(comment.createdAt)}</small>
                         </div>
-                        <p className="comment-text">{comment.text || comment.content}</p>
+                        <p className="comment-text">
+                          {comment.text || comment.content}
+                        </p>
                       </div>
                     ))
                   )}
@@ -344,13 +268,13 @@ const Collaboration = () => {
                 </div>
               </div>
             </>
-          )}
-
-          {!selectedCollaboration && !showNewCollaboration && (
+          ) : (
             <div className="no-selection">
               <div className="empty-state">
                 <p>Select a collaboration to view details</p>
-                <p className="text-muted">Or create a new one to start collaborating</p>
+                <p className="text-muted">
+                  Or create a new one to start collaborating
+                </p>
               </div>
             </div>
           )}

@@ -8,6 +8,11 @@ export const communicationService = {
     const response = await api.post('/communication/messages', messageData);
     return response.data;
   },
+  getCollaborationById: async (id) => {
+  const response = await api.get(`/communication/collaborations/${id}`);
+  return response.data;
+},
+
 
   // Get conversation between two doctors
   getConversation: async (conversationId, limit = 50, offset = 0) => {

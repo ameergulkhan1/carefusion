@@ -314,7 +314,30 @@ export const adminService = {
     const response = await api.put(`/admin/alerts/${alertId}/resolve`);
     return response.data;
   },
+getSystemHealth: async () => {
+  const response = await api.get('/admin/system/health');
+  return response.data;
+},
 
+getPerformanceMetrics: async () => {
+  const response = await api.get('/admin/system/performance');
+  return response.data;
+},
+
+getServerLogs: async (limit = 100, offset = 0) => {
+  const response = await api.get(`/admin/system/logs?limit=${limit}&offset=${offset}`);
+  return response.data;
+},
+
+getSystemAlerts: async () => {
+  const response = await api.get('/admin/alerts');
+  return response.data;
+},
+
+getSystemMonitoring: async () => {
+  const response = await api.get('/admin/system-monitoring');
+  return response.data;
+},
   // Configure alert thresholds
   configureAlertThresholds: async (thresholds) => {
     const response = await api.put('/admin/alerts/configure', { thresholds });

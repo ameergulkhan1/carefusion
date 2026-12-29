@@ -1,25 +1,36 @@
 import api from '../../../utils/api';
 
 export const securityService = {
-  getAuditLogs: async (filters) => {
-    const response = await api.get('/security/audit-logs', { params: filters });
-    return response.data;
+  getDashboard: async () => (await api.get('/security/dashboard')).data,
+
+  getAuditLogs: async (filters = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') params.append(k, v);
+    });
+    return (await api.get(`/security/audit-logs?${params.toString()}`)).data;
   },
 
-  updateSecuritySettings: async (settings) => {
-    const response = await api.put('/security/settings', settings);
-    return response.data;
+  getAlerts: async (filters = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') params.append(k, v);
+    });
+    return (await api.get(`/security/alerts?${params.toString()}`)).data;
   },
 
-  enable2FA: async (userId) => {
-    const response = await api.post('/security/2fa/enable', { userId });
-    return response.data;
-  },
+  resolveAlert: async (alertId) => (await api.patch(`/security/alerts/${alertId}/resolve`)).data,
 
-  getComplianceReport: async () => {
-    const response = await api.get('/security/compliance-report');
-    return response.data;
-  }
+  getUserSecurityProfiles: async (page = 1, limit = 20) =>
+    (await api.get(`/security/user-profiles?page=${page}&limit=${limit}`)).data,
+
+  getCompliance: async () => (await api.get('/security/compliance')).data,
+
+  updateSecuritySettings: async (settings) => (await api.put('/security/settings', settings)).data,
+
+  getVulnerabilities: async () => (await api.get('/security/vulnerabilities')).data,
+
+  getAuditSummary: async () => securityService.getDashboard(),
 };
 
 export default securityService;

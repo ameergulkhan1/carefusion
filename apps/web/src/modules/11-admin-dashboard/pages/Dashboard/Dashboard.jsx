@@ -1,176 +1,213 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Card from '../../../../components/common/Card/Card';
-import laboratoryService from '../../../08-laboratory/services/laboratoryService';
-import './Dashboard.css';
+import { toast } from 'react-toastify';
+import adminService from '../../services/adminService';
+import '../AdminVerifications/AdminVerifications.css';
+import './Dashboard.css'; // if you have a separate css, keep it
 
 const Dashboard = () => {
-  const [stats, setStats] = useState([
-    { title: 'Total Users', value: '1,234', icon: '👥', color: '#4A90E2', change: '+12%' },
-    { title: 'Active Doctors', value: '89', icon: '👨‍⚕️', color: '#10b981', change: '+5%' },
-    { title: 'Total Patients', value: '1,045', icon: '🤒', color: '#f59e0b', change: '+18%' },
-    { title: 'Appointments Today', value: '156', icon: '📅', color: '#8b5cf6', change: '+8%' },
-    { title: 'Revenue (Month)', value: '$245.6K', icon: '💰', color: '#27AE60', change: '+22%' },
-    { title: 'Prescriptions', value: '437', icon: '💊', color: '#ef4444', change: '+15%' },
-    { title: 'Lab Tests Pending', value: '23', icon: '🔬', color: '#ec4899', change: '-5%' },
-    { title: 'System Health', value: '99.8%', icon: '🟢', color: '#06b6d4', change: '0%' }
-  ]);
-
-  const [recentActivities, setRecentActivities] = useState([
-    { id: 1, action: 'New patient registered', user: 'Emily Johnson', time: '5 mins ago', type: 'success' },
-    { id: 2, action: 'Appointment scheduled', user: 'Dr. Sarah Smith', time: '12 mins ago', type: 'info' },
-    { id: 3, action: 'Prescription approved', user: 'Dr. Michael Brown', time: '25 mins ago', type: 'warning' },
-    { id: 4, action: 'Lab results uploaded', user: 'Lab Technician', time: '1 hour ago', type: 'info' },
-    { id: 5, action: 'User account updated', user: 'James Wilson', time: '2 hours ago', type: 'success' }
-  ]);
-
-  const [systemAlerts] = useState([
-    { id: 1, message: 'Server backup completed successfully', severity: 'success' },
-    { id: 2, message: '3 doctors pending verification', severity: 'warning' },
-    { id: 3, message: 'System maintenance scheduled for Sunday 2 AM', severity: 'info' }
-  ]);
+  const [dashboard, setDashboard] = useState(null);
+  const [pending, setPending] = useState([]);
+  const [rejectingId, setRejectingId] = useState(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadLaboratorySnapshot = async () => {
+    const load = async () => {
       try {
-        const [metricsRes, ordersRes] = await Promise.all([
-          laboratoryService.getLaboratoryMetrics(),
-          laboratoryService.getLabOrders()
-        ]);
-
-        if (metricsRes?.success) {
-          const pending = Number(metricsRes.data?.pendingOrders || 0);
-          setStats((prev) =>
-            prev.map((item) => (
-              item.title === 'Lab Tests Pending'
-                ? { ...item, value: String(pending), change: pending === 0 ? '0%' : `${pending} open` }
-                : item
-            ))
-          );
+        setLoading(true);
+        const res = await adminService.getDashboardStats();
+        // fallback if /admin/stats doesn't exist yet — try /admin/dashboard
+        if (res?.success) {
+          const d = res.data || {};
+          setDashboard(d);
+          setPending(d.pendingUsers || []);
+        } else {
+          // Try the new dashboard endpoint
+          const r2 = await adminService.getPendingVerifications();
+          if (r2.success) setPending(r2.data || []);
         }
-
-        if (ordersRes?.success) {
-          const completed = (ordersRes.data || []).filter((order) => order.orderStatus === 'completed').length;
-          const queueCount = (ordersRes.data || []).filter((order) => ['scheduled', 'in-progress'].includes(order.orderStatus)).length;
-
-          setRecentActivities((prev) => [
-            {
-              id: 'lab-live',
-              action: `Lab queue updated (${queueCount} pending)` ,
-              user: 'Laboratory Module',
-              time: 'Just now',
-              type: 'info'
-            },
-            {
-              id: 'lab-completed',
-              action: `Lab reports completed: ${completed}`,
-              user: 'Laboratory Module',
-              time: 'Just now',
-              type: 'success'
-            },
-            ...prev.filter((activity) => !String(activity.id).startsWith('lab-')).slice(0, 3)
-          ]);
+      } catch (err) {
+        console.error('Dashboard load error:', err);
+        // fallback to pending-only load
+        try {
+          const r2 = await adminService.getPendingVerifications();
+          if (r2.success) setPending(r2.data || []);
+        } catch (e2) {
+          console.error('Pending fallback error:', e2);
         }
-      } catch (error) {
-        console.warn('Unable to load laboratory snapshot for admin dashboard:', error?.message || error);
+      } finally {
+        setLoading(false);
       }
     };
-
-    loadLaboratorySnapshot();
+    load();
   }, []);
+
+  const handleApprove = async (id) => {
+    try {
+      const res = await adminService.approveUser(id);
+      if (res.success) {
+        toast.success('User approved successfully!');
+        setPending((p) => p.filter((u) => u._id !== id));
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Approval failed');
+    }
+  };
+
+  const submitReject = async (id) => {
+    if (!rejectReason.trim()) return toast.warning('Provide a rejection reason');
+    try {
+      const res = await adminService.rejectUser(id, rejectReason);
+      if (res.success) {
+        toast.success('User rejected');
+        setPending((p) => p.filter((u) => u._id !== id));
+        setRejectingId(null);
+        setRejectReason('');
+      }
+    } catch (err) {
+      toast.error('Rejection failed');
+    }
+  };
+
+  const totals = dashboard?.totals || {};
 
   return (
     <div className="admin-dashboard">
       <div className="dashboard-header">
         <div className="welcome-section">
           <h1>Admin Dashboard</h1>
-          <p className="dashboard-subtitle">System overview and management</p>
+          <p className="dashboard-subtitle">Manage platform operations and verifications</p>
         </div>
         <div className="quick-actions">
-          <Link to="/admin/users/add" className="btn-primary">
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            Add User
+          <Link to="/admin/verifications" className="btn-primary">
+            Review Verifications
           </Link>
-          <Link to="/admin/reports" className="btn-secondary">
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-            View Reports
+          <Link to="/admin/analytics" className="btn-secondary">
+            View Analytics
           </Link>
         </div>
       </div>
 
+      {/* Stats */}
       <div className="stats-grid">
-        {stats.map((stat, index) => (
-          <Card key={index} className="stat-card" style={{ borderLeft: `4px solid ${stat.color}` }}>
-            <div className="stat-icon" style={{ background: `${stat.color}20` }}>
-              <span style={{ fontSize: '2rem' }}>{stat.icon}</span>
-            </div>
-            <div className="stat-info">
-              <h3>{stat.value}</h3>
-              <p>{stat.title}</p>
-              <span className={`stat-change ${stat.change.includes('+') ? 'positive' : 'negative'}`}>
-                {stat.change}
-              </span>
-            </div>
-          </Card>
-        ))}
+        <div className="stat-card">
+          <div className="stat-icon" style={{ background: '#ede9fe', color: '#7c3aed' }}>👥</div>
+          <div className="stat-info">
+            <h3>{totals.users ?? '—'}</h3>
+            <p>Total Users</p>
+          </div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-icon" style={{ background: '#dbeafe', color: '#2563eb' }}>📅</div>
+          <div className="stat-info">
+            <h3>{totals.appointments ?? '—'}</h3>
+            <p>Appointments</p>
+          </div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-icon" style={{ background: '#fef3c7', color: '#d97706' }}>⏳</div>
+          <div className="stat-info">
+            <h3>{totals.pendingApprovals ?? pending.length}</h3>
+            <p>Pending Approvals</p>
+          </div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-icon" style={{ background: '#fee2e2', color: '#dc2626' }}>🚨</div>
+          <div className="stat-info">
+            <h3>{totals.unresolvedSecurityAlerts ?? 0}</h3>
+            <p>Security Alerts</p>
+          </div>
+        </div>
       </div>
 
-      <div className="dashboard-content">
-        <div className="dashboard-section">
-          <div className="section-header">
-            <h2>Recent Activities</h2>
-            <Link to="/admin/activity-log" className="view-all-link">View All →</Link>
-          </div>
-          <div className="activities-list">
-            {recentActivities.map(activity => (
-              <div key={activity.id} className="activity-item">
-                <div className={`activity-indicator ${activity.type}`}></div>
-                <div className="activity-content">
-                  <p className="activity-action">{activity.action}</p>
-                  <p className="activity-details">
-                    <span className="activity-user">{activity.user}</span>
-                    <span className="activity-time">{activity.time}</span>
-                  </p>
+      {/* ===== PENDING PROFESSIONAL VERIFICATIONS (FULL WIDTH) ===== */}
+      <section className="dashboard-section pending-verifications-section">
+        <div className="section-header">
+          <h2>Pending Professional Verifications ({pending.length})</h2>
+          <Link to="/admin/verifications" className="view-all-link">
+            View all →
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="empty-state"><p>Loading pending verifications...</p></div>
+        ) : pending.length === 0 ? (
+          <div className="empty-state"><p>No pending verifications 🎉</p></div>
+        ) : (
+          <div className="verifications-grid">
+            {pending.map((user) => (
+              <div key={user._id} className="verification-card">
+                <div className="card-header">
+                  <h2>{user.fullName || user.name || 'Unnamed'}</h2>
+                  <span className="role-badge">{user.role?.toUpperCase()}</span>
+                </div>
+                <div className="card-body">
+                  <p><strong>Email:</strong> {user.email}</p>
+                  <p><strong>Phone:</strong> {user.onboardingDetails?.phone || user.phone || 'N/A'}</p>
+                  <p><strong>License No:</strong> {user.onboardingDetails?.licenseNumber || 'N/A'}</p>
+                  <p><strong>Clinic:</strong> {user.onboardingDetails?.clinicName || 'N/A'}</p>
+                  <p><strong>Experience:</strong> {user.onboardingDetails?.experienceYears ?? 0} years</p>
+                  <p><strong>Address:</strong> {user.onboardingDetails?.clinicAddress || 'N/A'}</p>
+
+                  <div className="documents-section">
+                    <h3>Uploaded Documents:</h3>
+                    {user.onboardingDetails?.documentUrls?.length > 0 ? (
+                      <div className="documents-list">
+                        {user.onboardingDetails.documentUrls.map((url, i) => (
+                          <a
+                            key={i}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="document-link"
+                          >
+                            📄 View Document {i + 1}
+                          </a>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="no-docs">No documents uploaded.</p>
+                    )}
+                  </div>
+                </div>
+                <div className="card-actions">
+                  {rejectingId === user._id ? (
+                    <div className="reject-form">
+                      <input
+                        type="text"
+                        placeholder="Reason for rejection..."
+                        value={rejectReason}
+                        onChange={(e) => setRejectReason(e.target.value)}
+                      />
+                      <div className="reject-buttons">
+                        <button className="btn-cancel" onClick={() => setRejectingId(null)}>
+                          Cancel
+                        </button>
+                        <button
+                          className="btn-confirm-reject"
+                          onClick={() => submitReject(user._id)}
+                        >
+                          Confirm
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <button className="btn-reject" onClick={() => setRejectingId(user._id)}>
+                        Reject
+                      </button>
+                      <button className="btn-approve" onClick={() => handleApprove(user._id)}>
+                        Approve
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             ))}
           </div>
-        </div>
-
-        <div className="dashboard-section">
-          <div className="section-header">
-            <h2>System Alerts</h2>
-          </div>
-          <div className="alerts-list">
-            {systemAlerts.map(alert => (
-              <div key={alert.id} className={`alert-item alert-${alert.severity}`}>
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  {alert.severity === 'success' && (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  )}
-                  {alert.severity === 'warning' && (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  )}
-                  {alert.severity === 'info' && (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  )}
-                </svg>
-                <span>{alert.message}</span>
-              </div>
-            ))}
-          </div>
-          <div className="quick-links">
-            <Link to="/admin/users">👥 Manage Users</Link>
-            <Link to="/admin/doctors">👨‍⚕️ Manage Doctors</Link>
-            <Link to="/admin/settings">⚙️ System Settings</Link>
-            <Link to="/admin/reports">📈 Analytics</Link>
-          </div>
-        </div>
-      </div>
+        )}
+      </section>
     </div>
   );
 };

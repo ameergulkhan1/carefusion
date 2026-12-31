@@ -1,197 +1,437 @@
-/* Pending Verifications section on dashboard */
-.pending-verifications-section {
-  margin-bottom: 2rem;
-  background: #ffffff;
-  padding: 2rem;
-  border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
 
-.pending-verifications-section .section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 3px solid #f1f5f9;
-}
+/* ================= ADMIN DASHBOARD ================= */
 
-.pending-verifications-section .section-header h2 {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin: 0;
-}
+.admin-dashboard {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0 auto;
 
-.pending-verifications-section .view-all-link {
-  color: #8b5cf6;
-  font-weight: 600;
-  text-decoration: none;
-}
-.pending-verifications-section .view-all-link:hover { color: #6d28d9; }
-
-.pending-verifications-section .verifications-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 1.5rem;
-}
-
-.pending-verifications-section .verification-card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
-}
+  gap: 28px;
 
-.pending-verifications-section .card-header {
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid #e2e8f0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.pending-verifications-section .card-header h2 {
-  font-size: 1.05rem;
   color: #0f172a;
+}
+
+/* Header */
+
+.admin-dashboard .dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.admin-dashboard .welcome-section h1 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  color: #0f172a;
+}
+
+.admin-dashboard .dashboard-subtitle {
   margin: 0;
+  color: #64748b;
+  font-size: 14px;
 }
 
-.pending-verifications-section .role-badge {
-  background: #ede9fe;
-  color: #6d28d9;
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
+.admin-dashboard .quick-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Header buttons */
+
+.admin-dashboard .quick-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+  padding: 10px 16px;
+
+  border-radius: 8px;
+  text-decoration: none;
+
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.admin-dashboard .quick-actions .btn-primary {
+  background: #4f46e5;
+  color: #ffffff;
+  border: 1px solid #4f46e5;
+}
+
+.admin-dashboard .quick-actions .btn-primary:hover {
+  background: #4338ca;
+}
+
+.admin-dashboard .quick-actions .btn-secondary {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.admin-dashboard .quick-actions .btn-secondary:hover {
+  background: #f1f5f9;
+}
+
+/* Statistics */
+
+.admin-dashboard .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.admin-dashboard .stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  min-width: 0;
+  padding: 22px;
+
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.admin-dashboard .stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.admin-dashboard .stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.admin-dashboard .stat-info {
+  min-width: 0;
+}
+
+.admin-dashboard .stat-info h3 {
+  margin: 0 0 5px;
+  font-size: 25px;
+  font-weight: 750;
+  color: #0f172a;
+}
+
+.admin-dashboard .stat-info p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Dashboard section */
+
+.admin-dashboard .dashboard-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-dashboard .pending-verifications-section {
+  padding: 24px;
+
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.admin-dashboard .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-bottom: 22px;
+}
+
+.admin-dashboard .section-header h2 {
+  margin: 0;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.4px;
+  color: #0f172a;
 }
 
-.pending-verifications-section .card-body {
-  padding: 1rem 1.25rem;
-  flex: 1;
+.admin-dashboard .view-all-link {
+  color: #4f46e5;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
 }
-.pending-verifications-section .card-body p {
-  margin: 0.4rem 0;
-  font-size: 0.88rem;
+
+.admin-dashboard .view-all-link:hover {
+  text-decoration: underline;
+}
+
+/* Verification cards */
+
+.admin-dashboard .verifications-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-dashboard .verification-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  overflow: hidden;
+}
+
+.admin-dashboard .verification-card .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  padding: 16px 18px;
+
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-dashboard .verification-card .card-header h2 {
+  margin: 0;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.admin-dashboard .role-badge {
+  padding: 5px 10px;
+  border-radius: 20px;
+
+  background: #eef2ff;
+  color: #4f46e5;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-dashboard .card-body {
+  padding: 18px;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-dashboard .card-body p {
+  margin: 0 0 11px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard .card-body strong {
+  color: #0f172a;
+}
+
+.admin-dashboard .documents-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.admin-dashboard .documents-section h3 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.admin-dashboard .documents-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-dashboard .document-link {
+  display: inline-flex;
+  padding: 8px 10px;
+
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #2563eb;
+
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.admin-dashboard .document-link:hover {
+  background: #dbeafe;
+}
+
+.admin-dashboard .no-docs {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* Card actions */
+
+.admin-dashboard .card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+
+  padding: 14px 18px;
+
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+.admin-dashboard .card-actions button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 7px;
+
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.admin-dashboard .btn-approve {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.admin-dashboard .btn-approve:hover {
+  background: #15803d;
+}
+
+.admin-dashboard .btn-reject {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.admin-dashboard .btn-reject:hover {
+  background: #fecaca;
+}
+
+.admin-dashboard .reject-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.admin-dashboard .reject-form input {
+  width: 100%;
+  padding: 10px 12px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+}
+
+.admin-dashboard .reject-form input:focus {
+  border-color: #4f46e5;
+}
+
+.admin-dashboard .reject-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-dashboard .btn-cancel {
+  background: #e2e8f0;
   color: #334155;
 }
 
-.pending-verifications-section .documents-section {
-  margin-top: 0.9rem;
-  padding-top: 0.9rem;
-  border-top: 1px dashed #e2e8f0;
-}
-.pending-verifications-section .documents-section h3 {
-  font-size: 0.85rem;
-  color: #0f172a;
-  margin-bottom: 0.5rem;
+.admin-dashboard .btn-confirm-reject {
+  background: #dc2626;
+  color: #ffffff;
 }
 
-.pending-verifications-section .documents-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.pending-verifications-section .document-link {
-  font-size: 0.82rem;
-  color: #0284c7;
-  text-decoration: none;
-  background: #f0f9ff;
-  padding: 0.35rem 0.7rem;
-  border-radius: 6px;
-  border: 1px solid #bae6fd;
-}
-.pending-verifications-section .document-link:hover { background: #e0f2fe; }
-.pending-verifications-section .no-docs {
-  color: #94a3b8;
-  font-size: 0.85rem;
-  font-style: italic;
-}
+/* Empty state */
 
-.pending-verifications-section .card-actions {
-  padding: 1rem 1.25rem;
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  gap: 0.75rem;
-  border-bottom-left-radius: 14px;
-  border-bottom-right-radius: 14px;
-}
-
-.pending-verifications-section .btn-approve {
-  flex: 1;
-  background: #8b5cf6;
-  color: #fff;
-  border: none;
-  padding: 0.6rem;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.pending-verifications-section .btn-approve:hover { background: #7c3aed; }
-
-.pending-verifications-section .btn-reject {
-  flex: 1;
-  background: #fff;
-  color: #ef4444;
-  border: 1px solid #fca5a5;
-  padding: 0.6rem;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.pending-verifications-section .btn-reject:hover { background: #fef2f2; }
-
-.pending-verifications-section .reject-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  width: 100%;
-}
-.pending-verifications-section .reject-form input {
-  padding: 0.5rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-}
-.pending-verifications-section .reject-buttons {
-  display: flex;
-  gap: 0.5rem;
-}
-.pending-verifications-section .btn-cancel {
-  flex: 1;
-  padding: 0.5rem;
-  background: #e2e8f0;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.pending-verifications-section .btn-confirm-reject {
-  flex: 1;
-  padding: 0.5rem;
-  background: #ef4444;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.pending-verifications-section .empty-state {
+.admin-dashboard .empty-state {
+  padding: 35px 20px;
   text-align: center;
-  padding: 2rem;
+
+  background: #f8fafc;
   border: 1px dashed #cbd5e1;
-  border-radius: 12px;
+  border-radius: 10px;
+
   color: #64748b;
 }
 
-@media (max-width: 768px) {
-  .pending-verifications-section { padding: 1rem; }
-  .pending-verifications-section .verifications-grid {
+/* ================= ADMIN RESPONSIVE ================= */
+
+@media (max-width: 1100px) {
+  .admin-dashboard .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-dashboard .verifications-grid {
     grid-template-columns: 1fr;
   }
-  .pending-verifications-section .card-actions {
+}
+
+@media (max-width: 650px) {
+  .admin-dashboard {
+    gap: 20px;
+  }
+
+  .admin-dashboard .dashboard-header {
+    align-items: flex-start;
     flex-direction: column;
+  }
+
+  .admin-dashboard .quick-actions {
+    width: 100%;
+  }
+
+  .admin-dashboard .quick-actions a {
+    flex: 1;
+  }
+
+  .admin-dashboard .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .admin-dashboard .stat-card {
+    padding: 16px;
+  }
+
+  .admin-dashboard .pending-verifications-section {
+    padding: 15px;
+  }
+
+  .admin-dashboard .section-header h2 {
+    font-size: 16px;
+  }
+
+  .admin-dashboard .card-actions {
+    flex-wrap: wrap;
   }
 }

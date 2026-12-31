@@ -284,12 +284,13 @@
   color: #4b5563;
 }
 
-/* Dashboard Content */
-.dashboard-content {
+/* Pharmacy Dashboard Content */
+.pharmacy-dashboard-content {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 2rem;
   margin-bottom: 2rem;
+  align-items: start;
 }
 
 .dashboard-section {
@@ -702,7 +703,7 @@
 
 /* Responsive */
 @media (max-width: 1200px) {
-  .dashboard-content {
+  .pharmacy-dashboard-content {
     grid-template-columns: 1fr;
   }
 }

@@ -246,7 +246,7 @@ const PharmacyDashboard = () => {
         </div>
       </div>
 
-      <div className="dashboard-content">
+    <div className="pharmacy-dashboard-content"> 
         {/* Pending Prescriptions */}
         <div className="dashboard-section prescriptions-section">
           <div className="section-header">

@@ -34,16 +34,11 @@ const shapeConversation = async (conv, currentUserId) => {
     readBy: { $ne: currentUserId },
     senderId: { $ne: currentUserId },
   });
-  return {
-    ...conv,
-    unreadCount,
-  };
+  return { ...conv, unreadCount };
 };
 
 /* ===================== CONVERSATIONS ===================== */
 
-// @desc    Get all conversations for logged-in user
-// @route   GET /api/communication/conversations
 exports.getConversations = async (req, res) => {
   try {
     const convs = await Conversation.find({ participants: req.user.userId })
@@ -52,7 +47,6 @@ exports.getConversations = async (req, res) => {
       .lean();
 
     const shaped = await Promise.all(convs.map((c) => shapeConversation(c, req.user.userId)));
-
     res.status(200).json({ success: true, data: shaped });
   } catch (error) {
     console.error('getConversations error:', error);
@@ -60,8 +54,6 @@ exports.getConversations = async (req, res) => {
   }
 };
 
-// @desc    Create new conversation
-// @route   POST /api/communication/conversations
 exports.createConversation = async (req, res) => {
   try {
     const { participantIds = [], title = '' } = req.body;
@@ -69,11 +61,9 @@ exports.createConversation = async (req, res) => {
       return res.status(400).json({ success: false, message: 'participantIds required' });
     }
 
-    // Include creator
     const uniqueParticipants = [...new Set([req.user.userId, ...participantIds])];
     const type = uniqueParticipants.length > 2 ? 'group' : 'direct';
 
-    // For direct conversation, reuse if exists
     if (type === 'direct') {
       const existing = await Conversation.findOne({
         type: 'direct',
@@ -102,8 +92,6 @@ exports.createConversation = async (req, res) => {
   }
 };
 
-// @desc    Get messages for a conversation (used as getConversation by frontend)
-// @route   GET /api/communication/conversations/:conversationId
 exports.getConversation = async (req, res) => {
   try {
     const { limit = 50, offset = 0 } = req.query;
@@ -129,8 +117,6 @@ exports.getConversation = async (req, res) => {
 
 /* ===================== MESSAGES ===================== */
 
-// @desc    Send a message
-// @route   POST /api/communication/messages
 exports.sendMessage = async (req, res) => {
   try {
     const { conversationId, content, senderId, attachments = [] } = req.body;
@@ -169,21 +155,21 @@ exports.sendMessage = async (req, res) => {
   }
 };
 
-// @desc    Search messages
-// @route   GET /api/communication/messages/search?query=&conversationId=
 exports.searchMessages = async (req, res) => {
   try {
     const { query, conversationId } = req.query;
     if (!query) return res.status(400).json({ success: false, message: 'query required' });
 
     const filter = { content: { $regex: query, $options: 'i' } };
-    if (conversationId) filter.conversationId = conversationId;
-
-    // Only search within conversations the user participates in
     const userConvs = await Conversation.find({ participants: req.user.userId }).distinct('_id');
-    filter.conversationId = filter.conversationId
-      ? { $in: [filter.conversationId].filter((id) => userConvs.some((c) => String(c) === String(id))) }
-      : { $in: userConvs };
+
+    if (conversationId) {
+      filter.conversationId = userConvs.some((id) => String(id) === String(conversationId))
+        ? conversationId
+        : { $in: [] };
+    } else {
+      filter.conversationId = { $in: userConvs };
+    }
 
     const results = await Message.find(filter)
       .populate('senderId', 'name fullName role')
@@ -200,13 +186,21 @@ exports.searchMessages = async (req, res) => {
 
 /* ===================== PATIENT RECORD SHARING ===================== */
 
-// @desc    Share patient records
-// @route   POST /api/communication/share-records
 exports.sharePatientRecords = async (req, res) => {
   try {
-    const { patientId, recipientDoctorIds = [], recordTypes = [], accessLevel = 'read-only', expiryDate } = req.body;
+    const {
+      patientId,
+      recipientDoctorIds = [],
+      recordTypes = [],
+      accessLevel = 'read-only',
+      expiryDate,
+    } = req.body;
+
     if (!patientId || !recipientDoctorIds.length || !recordTypes.length) {
-      return res.status(400).json({ success: false, message: 'patientId, recipientDoctorIds, recordTypes required' });
+      return res.status(400).json({
+        success: false,
+        message: 'patientId, recipientDoctorIds, recordTypes required',
+      });
     }
 
     const share = await RecordShare.create({
@@ -223,7 +217,11 @@ exports.sharePatientRecords = async (req, res) => {
       .populate('recipientDoctorIds', 'name fullName')
       .lean();
 
-    await logAudit(req, 'SHARE_RECORD', 'RecordShare', share._id, { patientId, recipientDoctorIds, recordTypes });
+    await logAudit(req, 'SHARE_RECORD', 'RecordShare', share._id, {
+      patientId,
+      recipientDoctorIds,
+      recordTypes,
+    });
 
     res.status(201).json({ success: true, data: populated });
   } catch (error) {
@@ -232,8 +230,6 @@ exports.sharePatientRecords = async (req, res) => {
   }
 };
 
-// @desc    Get shared records (shared by or with current user)
-// @route   GET /api/communication/shared-records
 exports.getSharedRecords = async (req, res) => {
   try {
     const shares = await RecordShare.find({
@@ -258,8 +254,6 @@ exports.getSharedRecords = async (req, res) => {
   }
 };
 
-// @desc    Get doctors a patient is shared with
-// @route   GET /api/communication/shared-doctors/:patientId
 exports.getSharedDoctors = async (req, res) => {
   try {
     const shares = await RecordShare.find({ patientId: req.params.patientId })
@@ -280,8 +274,6 @@ exports.getSharedDoctors = async (req, res) => {
   }
 };
 
-// @desc    Revoke a record share
-// @route   DELETE /api/communication/shared-records/:shareId
 exports.revokeRecordShare = async (req, res) => {
   try {
     const share = await RecordShare.findById(req.params.shareId);
@@ -302,9 +294,15 @@ exports.revokeRecordShare = async (req, res) => {
 };
 
 /* ===================== COLLABORATION ===================== */
+
 exports.createCollaboration = async (req, res) => {
   try {
-    const { patientId, collaboratingDoctors = [], diagnosis = '', initialTreatmentPlan = '' } = req.body;
+    const {
+      patientId,
+      collaboratingDoctors = [],
+      diagnosis = '',
+      initialTreatmentPlan = '',
+    } = req.body;
     const isId = (v) => typeof v === 'string' && /^[a-fA-F0-9]{24}$/.test(v);
 
     if (!isId(patientId)) {
@@ -322,31 +320,34 @@ exports.createCollaboration = async (req, res) => {
     });
 
     const populated = await CollaborationCase.findById(collab._id)
-      .populate('patientId', 'fullName email')
-      .populate('collaboratingDoctors', 'fullName email')
+      .populate('patientId', 'fullName name email')
+      .populate('collaboratingDoctors', 'fullName name email specialty')
       .lean();
 
     res.status(201).json({
       success: true,
-      data: { ...populated, patientName: populated.patientId?.fullName || 'Unknown', patient: populated.patientId },
+      data: {
+        ...populated,
+        patientName: populated.patientId?.fullName || populated.patientId?.name || 'Unknown',
+        patient: populated.patientId,
+      },
     });
   } catch (err) {
     console.error('createCollaboration error:', err);
     res.status(500).json({ success: false, message: err.message || 'Failed to create collaboration' });
   }
 };
-// @desc    Get collaborations (optionally by patientId)
-// @route   GET /api/communication/collaborations?patientId=
+
 exports.getPatientCollaborations = async (req, res) => {
   try {
     const { patientId } = req.query;
     const filter = {
       $or: [{ createdBy: req.user.userId }, { collaboratingDoctors: req.user.userId }],
     };
-    if (patientId) filter.patientId = patientId;
+    if (patientId && /^[a-fA-F0-9]{24}$/.test(patientId)) filter.patientId = patientId;
 
     const collabs = await CollaborationCase.find(filter)
-      .populate('patientId', 'name fullName')
+      .populate('patientId', 'name fullName email')
       .populate('collaboratingDoctors', 'name fullName email specialty')
       .sort({ updatedAt: -1 })
       .lean();
@@ -354,6 +355,7 @@ exports.getPatientCollaborations = async (req, res) => {
     const shaped = collabs.map((c) => ({
       ...c,
       patientName: c.patientId?.name || c.patientId?.fullName || 'Unknown',
+      patient: c.patientId,
     }));
 
     res.status(200).json({ success: true, data: shaped });
@@ -363,8 +365,41 @@ exports.getPatientCollaborations = async (req, res) => {
   }
 };
 
-// @desc    Update treatment plan
-// @route   PUT /api/communication/collaborations/:collaborationId/plan
+// ✅ ADDED — resolves the frontend 404 when selecting a collaboration
+exports.getCollaborationById = async (req, res) => {
+  try {
+    const collab = await CollaborationCase.findById(req.params.collaborationId)
+      .populate('patientId', 'fullName name email')
+      .populate('collaboratingDoctors', 'fullName name email specialty')
+      .lean();
+
+    if (!collab) {
+      return res.status(404).json({ success: false, message: 'Collaboration not found' });
+    }
+
+    const userId = String(req.user.userId);
+    const isCreator = String(collab.createdBy) === userId;
+    const isCollaborator = (collab.collaboratingDoctors || []).some(
+      (d) => String(d?._id || d) === userId
+    );
+    if (!isCreator && !isCollaborator && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        ...collab,
+        patientName: collab.patientId?.fullName || collab.patientId?.name || 'Unknown patient',
+        patient: collab.patientId,
+      },
+    });
+  } catch (error) {
+    console.error('getCollaborationById error:', error);
+    res.status(500).json({ success: false, message: 'Failed to fetch collaboration' });
+  }
+};
+
 exports.updateTreatmentPlan = async (req, res) => {
   try {
     const { plan, description, initialTreatmentPlan } = req.body;
@@ -377,7 +412,6 @@ exports.updateTreatmentPlan = async (req, res) => {
       req.user.role === 'admin';
     if (!isParticipant) return res.status(403).json({ success: false, message: 'Not authorized' });
 
-    // Support both update and "fetch details" (frontend sends {} to GET plan)
     if (plan !== undefined) collab.plan = plan;
     if (description !== undefined) collab.description = description;
     if (initialTreatmentPlan !== undefined && !collab.plan) collab.plan = initialTreatmentPlan;
@@ -385,7 +419,7 @@ exports.updateTreatmentPlan = async (req, res) => {
     await collab.save();
 
     const populated = await CollaborationCase.findById(collab._id)
-      .populate('patientId', 'name fullName')
+      .populate('patientId', 'name fullName email')
       .populate('collaboratingDoctors', 'name fullName email specialty')
       .lean();
 
@@ -394,6 +428,7 @@ exports.updateTreatmentPlan = async (req, res) => {
       data: {
         ...populated,
         patientName: populated.patientId?.name || populated.patientId?.fullName || 'Unknown',
+        patient: populated.patientId,
       },
     });
   } catch (error) {
@@ -402,8 +437,6 @@ exports.updateTreatmentPlan = async (req, res) => {
   }
 };
 
-// @desc    Add comment to collaboration
-// @route   POST /api/communication/collaborations/:collaborationId/comments
 exports.addPlanComment = async (req, res) => {
   try {
     const { comment, text } = req.body;
@@ -429,8 +462,6 @@ exports.addPlanComment = async (req, res) => {
   }
 };
 
-// @desc    Get collaboration comments
-// @route   GET /api/communication/collaborations/:collaborationId/comments
 exports.getPlanComments = async (req, res) => {
   try {
     const collab = await CollaborationCase.findById(req.params.collaborationId)
@@ -446,8 +477,6 @@ exports.getPlanComments = async (req, res) => {
 
 /* ===================== COMMUNICATION HISTORY ===================== */
 
-// @desc    Get communication history
-// @route   GET /api/communication/history
 exports.getCommunicationHistory = async (req, res) => {
   try {
     const { startDate, endDate, patientId, page = 1, limit = 30 } = req.query;
@@ -493,8 +522,6 @@ exports.getCommunicationHistory = async (req, res) => {
   }
 };
 
-// @desc    Export communication history as CSV
-// @route   GET /api/communication/history/export
 exports.exportCommunicationHistory = async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
@@ -531,8 +558,6 @@ exports.exportCommunicationHistory = async (req, res) => {
 
 /* ===================== GROUP DISCUSSIONS ===================== */
 
-// @desc    Create group discussion
-// @route   POST /api/communication/group-discussions
 exports.createGroupDiscussion = async (req, res) => {
   try {
     const { title, description, specialty, department, participants = [] } = req.body;
@@ -555,8 +580,6 @@ exports.createGroupDiscussion = async (req, res) => {
   }
 };
 
-// @desc    Get group discussions by specialty
-// @route   GET /api/communication/group-discussions?specialty=&page=
 exports.getGroupDiscussions = async (req, res) => {
   try {
     const { specialty, page = 1, limit = 20 } = req.query;
@@ -585,8 +608,6 @@ exports.getGroupDiscussions = async (req, res) => {
   }
 };
 
-// @desc    Post to group discussion
-// @route   POST /api/communication/group-discussions/:discussionId/posts
 exports.postToDiscussion = async (req, res) => {
   try {
     const { content, attachments = [] } = req.body;
@@ -612,8 +633,6 @@ exports.postToDiscussion = async (req, res) => {
   }
 };
 
-// @desc    Get discussion posts
-// @route   GET /api/communication/group-discussions/:discussionId/posts?page=
 exports.getDiscussionPosts = async (req, res) => {
   try {
     const { page = 1, limit = 20 } = req.query;
@@ -634,8 +653,6 @@ exports.getDiscussionPosts = async (req, res) => {
   }
 };
 
-// @desc    React to a post
-// @route   POST /api/communication/posts/:postId/react
 exports.reactToPost = async (req, res) => {
   try {
     const { reaction } = req.body;
@@ -649,7 +666,7 @@ exports.reactToPost = async (req, res) => {
 
     if (existingIdx >= 0) {
       if (post.reactions[existingIdx].reaction === reaction) {
-        post.reactions.splice(existingIdx, 1); // toggle off
+        post.reactions.splice(existingIdx, 1);
       } else {
         post.reactions[existingIdx].reaction = reaction;
       }
@@ -667,8 +684,6 @@ exports.reactToPost = async (req, res) => {
 
 /* ===================== NOTIFICATIONS ===================== */
 
-// @desc    Get notifications
-// @route   GET /api/communication/notifications?limit=
 exports.getNotifications = async (req, res) => {
   try {
     const { limit = 20 } = req.query;
@@ -684,8 +699,6 @@ exports.getNotifications = async (req, res) => {
   }
 };
 
-// @desc    Mark notification as read
-// @route   PUT /api/communication/notifications/:notificationId/read
 exports.markNotificationRead = async (req, res) => {
   try {
     const notif = await Notification.findOne({
@@ -705,8 +718,6 @@ exports.markNotificationRead = async (req, res) => {
   }
 };
 
-// @desc    Mark all notifications as read
-// @route   PUT /api/communication/notifications/read-all
 exports.markAllNotificationsRead = async (req, res) => {
   try {
     await Notification.updateMany(
@@ -720,8 +731,6 @@ exports.markAllNotificationsRead = async (req, res) => {
   }
 };
 
-// @desc    Delete notification
-// @route   DELETE /api/communication/notifications/:notificationId
 exports.deleteNotification = async (req, res) => {
   try {
     const notif = await Notification.findOneAndDelete({
@@ -738,8 +747,6 @@ exports.deleteNotification = async (req, res) => {
 
 /* ===================== CALLS ===================== */
 
-// @desc    Get call history for a conversation
-// @route   GET /api/communication/calls/:conversationId
 exports.getCallHistory = async (req, res) => {
   try {
     const calls = await CallLog.find({ conversationId: req.params.conversationId })
@@ -755,17 +762,24 @@ exports.getCallHistory = async (req, res) => {
   }
 };
 
-// @desc    Log a call
-// @route   POST /api/communication/calls
 exports.logCall = async (req, res) => {
   try {
-    const { conversationId, calleeId, participants = [], type = 'video', status = 'completed', durationSeconds = 0 } = req.body;
+    const {
+      conversationId,
+      calleeId,
+      participants = [],
+      type = 'video',
+      status = 'completed',
+      durationSeconds = 0,
+    } = req.body;
 
     const call = await CallLog.create({
       conversationId,
       callerId: req.user.userId,
       calleeId,
-      participants: participants.length ? participants : [req.user.userId, calleeId].filter(Boolean),
+      participants: participants.length
+        ? participants
+        : [req.user.userId, calleeId].filter(Boolean),
       type,
       status,
       durationSeconds,

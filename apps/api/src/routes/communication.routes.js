@@ -24,6 +24,7 @@ router.delete('/shared-records/:shareId', c.revokeRecordShare);
 /* Collaborations */
 router.post('/collaborations', c.createCollaboration);
 router.get('/collaborations', c.getPatientCollaborations);
+router.get('/collaborations/:collaborationId', c.getCollaborationById);
 router.put('/collaborations/:collaborationId/plan', c.updateTreatmentPlan);
 router.get('/collaborations/:collaborationId/comments', c.getPlanComments);
 router.post('/collaborations/:collaborationId/comments', c.addPlanComment);

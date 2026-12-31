@@ -182,7 +182,7 @@ const LaboratoryDashboard = () => {
       </div>
 
       {/* Main Content */}
-      <div className="dashboard-content">
+     <div className="laboratory-dashboard-content"> 
         {/* Orders List */}
         <div className="orders-section">
           <div className="section-header">

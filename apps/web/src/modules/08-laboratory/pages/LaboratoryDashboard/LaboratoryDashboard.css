@@ -1,8 +1,7 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-/* ============================================
-   LABORATORY DASHBOARD — MODERN UI
-   ============================================ */
+/* LABORATORY DASHBOARD */
 
 .laboratory-dashboard {
   padding: 32px;
@@ -18,16 +17,15 @@
   gap: 28px;
 }
 
-/* ============================================
-   PAGE HEADER
-   ============================================ */
+/* HEADER */
+
 .dashboard-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 24px;
   padding: 28px 32px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 16px;
   box-shadow: 0 1px 3px rgba(10, 17, 40, 0.04);
@@ -37,12 +35,11 @@
   font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  margin: 0 0 6px 0;
-  background: linear-gradient(to right, #2563eb 0%, #9333ea 100%);
+  margin: 0 0 6px;
+  background: linear-gradient(to right, #2563eb, #9333ea);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: transparent;
 }
 
 .header-subtitle {
@@ -57,12 +54,11 @@
   flex-shrink: 0;
 }
 
-/* ============================================
-   STATS GRID — 4 balanced cards
-   ============================================ */
+/* STATISTICS */
+
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -71,11 +67,11 @@
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
   box-shadow: 0 1px 3px rgba(10, 17, 40, 0.04);
-  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.28s ease;
   position: relative;
   overflow: hidden;
   min-height: 140px;
@@ -86,7 +82,7 @@
   position: absolute;
   inset: 0;
   border-radius: 14px;
-  box-shadow: inset 0 -3px 0 0 transparent;
+  box-shadow: inset 0 -3px 0 transparent;
   transition: box-shadow 0.28s ease;
   pointer-events: none;
 }
@@ -98,7 +94,7 @@
 }
 
 .stat-card:hover::after {
-  box-shadow: inset 0 -3px 0 0 #2563eb;
+  box-shadow: inset 0 -3px 0 #2563eb;
 }
 
 .stat-icon {
@@ -112,24 +108,13 @@
   flex-shrink: 0;
 }
 
-.stat-icon.total {
-  background: #eff6ff;
-}
-
-.stat-icon.scheduled {
-  background: #fffbeb;
-}
-
-.stat-icon.inprogress {
-  background: #f5f3ff;
-}
-
-.stat-icon.completed {
-  background: #ecfdf5;
-}
+.stat-icon.total { background: #eff6ff; }
+.stat-icon.scheduled { background: #fffbeb; }
+.stat-icon.inprogress { background: #f5f3ff; }
+.stat-icon.completed { background: #ecfdf5; }
 
 .stat-content h3 {
-  margin: 0 0 4px 0;
+  margin: 0 0 4px;
   font-size: 1.875rem;
   font-weight: 700;
   color: #0a1128;
@@ -142,27 +127,28 @@
   color: #6b7280;
   font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: -0.005em;
 }
 
-/* ============================================
-   MAIN CONTENT — split layout
-   ============================================ */
-.dashboard-content {
+/* MAIN CONTENT — UNIQUE CLASS */
+
+.laboratory-dashboard-content {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 24px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
-/* ============================================
-   ORDERS SECTION
-   ============================================ */
-.orders-section {
+/* ORDERS */
+
+.orders-section,
+.order-details-section {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
   padding: 24px;
@@ -175,7 +161,8 @@
   gap: 16px;
 }
 
-.section-header h2 {
+.section-header h2,
+.order-details-section > h2 {
   font-size: 1.125rem;
   font-weight: 700;
   color: #0a1128;
@@ -185,9 +172,8 @@
   border-bottom: 1px solid #f3f4f6;
 }
 
-/* ============================================
-   FILTER TABS — modern pills
-   ============================================ */
+/* FILTERS */
+
 .filter-tabs {
   display: flex;
   gap: 8px;
@@ -197,7 +183,7 @@
 .filter-tab {
   padding: 8px 14px;
   border: 1px solid #e5e7eb;
-  background: #ffffff;
+  background: #fff;
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.8125rem;
@@ -205,7 +191,6 @@
   color: #4b5563;
   transition: all 0.2s ease;
   font-family: inherit;
-  letter-spacing: -0.005em;
 }
 
 .filter-tab:hover {
@@ -216,14 +201,13 @@
 
 .filter-tab.active {
   background: #2563eb;
-  color: #ffffff;
+  color: #fff;
   border-color: #2563eb;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
 }
 
-/* ============================================
-   ORDERS LIST
-   ============================================ */
+/* ORDERS LIST */
+
 .orders-list {
   display: flex;
   flex-direction: column;
@@ -233,27 +217,20 @@
   padding-right: 4px;
 }
 
-.orders-list::-webkit-scrollbar {
-  width: 6px;
-}
-
+.orders-list::-webkit-scrollbar { width: 6px; }
 .orders-list::-webkit-scrollbar-track {
   background: #f3f4f6;
   border-radius: 3px;
 }
-
 .orders-list::-webkit-scrollbar-thumb {
   background: #d1d5db;
   border-radius: 3px;
 }
-
-.orders-list::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
+.orders-list::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
 
 .order-item {
   padding: 16px 18px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
   cursor: pointer;
@@ -276,17 +253,13 @@
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
 }
 
-.order-info {
-  flex: 1;
-  min-width: 0;
-}
+.order-info { flex: 1; min-width: 0; }
 
 .order-info h4 {
-  margin: 0 0 4px 0;
+  margin: 0 0 4px;
   color: #0a1128;
   font-weight: 600;
   font-size: 0.9375rem;
-  letter-spacing: -0.015em;
 }
 
 .order-patient {
@@ -299,14 +272,13 @@
 }
 
 .order-time {
-  margin: 4px 0 0 0;
+  margin: 4px 0 0;
   color: #9ca3af;
   font-size: 0.75rem;
 }
 
-/* ============================================
-   STATUS BADGES — soft tinted pills
-   ============================================ */
+/* STATUS */
+
 .order-status,
 .status-badge {
   display: inline-block;
@@ -355,9 +327,8 @@
   border: 1px solid #e5e7eb;
 }
 
-/* ============================================
-   EMPTY STATE
-   ============================================ */
+/* EMPTY STATE */
+
 .empty-orders {
   padding: 48px 24px;
   text-align: center;
@@ -368,33 +339,9 @@
   font-size: 0.875rem;
 }
 
-.empty-orders p {
-  margin: 0;
-}
+.empty-orders p { margin: 0; }
 
-/* ============================================
-   ORDER DETAILS
-   ============================================ */
-.order-details-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(10, 17, 40, 0.04);
-}
-
-.order-details-section > h2 {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: #0a1128;
-  letter-spacing: -0.015em;
-  margin: 0;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #f3f4f6;
-}
+/* ORDER DETAILS */
 
 .order-details-card {
   background: transparent;
@@ -411,10 +358,7 @@
   border-bottom: 1px solid #f3f4f6;
 }
 
-.details-section:first-child {
-  padding-top: 0;
-}
-
+.details-section:first-child { padding-top: 0; }
 .details-section:last-child {
   border-bottom: none;
   padding-bottom: 0;
@@ -424,9 +368,7 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: #6b7280;
-  margin: 0 0 12px 0;
-  padding-bottom: 0;
-  border-bottom: none;
+  margin: 0 0 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -450,12 +392,10 @@
   color: #0a1128;
   font-weight: 600;
   text-align: right;
-  letter-spacing: -0.01em;
 }
 
-/* ============================================
-   TESTS LIST
-   ============================================ */
+/* TESTS */
+
 .tests-list {
   display: flex;
   flex-direction: column;
@@ -484,7 +424,6 @@
 
 .test-item .test-name {
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 .test-item .test-code {
@@ -508,7 +447,6 @@
   border-radius: 100px !important;
   font-weight: 600 !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.03em;
   background: #f3f4f6 !important;
   color: #6b7280 !important;
   border: 1px solid #e5e7eb;
@@ -522,13 +460,6 @@
   border-color: #e5e7eb;
 }
 
-/* .test-item .test-status.processing,
-.test-item .test-status['sample-collected'] {
-  background: #fffbeb !important;
-  color: #d97706 !important;
-  border-color: #fde68a;
-} */
-
 .test-item .test-status.completed {
   background: #ecfdf5 !important;
   color: #059669 !important;
@@ -541,9 +472,8 @@
   border-color: #fecaca;
 }
 
-/* ============================================
-   STATUS ACTIONS
-   ============================================ */
+/* ACTIONS */
+
 .status-actions {
   display: flex;
   gap: 10px;
@@ -559,7 +489,6 @@
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
-  letter-spacing: -0.01em;
   flex: 1;
   min-width: 120px;
 }
@@ -573,23 +502,18 @@
   cursor: not-allowed;
 }
 
-/* ============================================
-   RESPONSIVE
-   ============================================ */
+/* RESPONSIVE */
+
 @media (max-width: 1200px) {
-  .dashboard-content {
-    grid-template-columns: 1fr;
+  .laboratory-dashboard-content {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .orders-list {
-    max-height: 400px;
-  }
+  .orders-list { max-height: 400px; }
 }
 
 @media (max-width: 1024px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px) {
@@ -604,67 +528,42 @@
     padding: 20px 24px;
   }
 
-  .header-content h1 {
-    font-size: 1.375rem;
-  }
+  .header-content h1 { font-size: 1.375rem; }
 
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
+  .stats-grid { gap: 14px; }
 
   .stat-card {
     min-height: 120px;
     padding: 18px;
   }
 
-  .stat-content h3 {
-    font-size: 1.5rem;
-  }
+  .stat-content h3 { font-size: 1.5rem; }
 
-  .order-item {
-    padding: 14px;
-  }
+  .order-item { padding: 14px; }
 
   .order-details-section,
-  .orders-section {
-    padding: 18px;
-  }
+  .orders-section { padding: 18px; }
 
-  .status-actions {
-    flex-direction: column;
-  }
+  .status-actions { flex-direction: column; }
 
   .status-actions button {
     width: 100%;
     flex: none;
   }
 
-  .test-item {
-    flex-wrap: wrap;
-  }
+  .test-item { flex-wrap: wrap; }
 }
 
 @media (max-width: 480px) {
-  .laboratory-dashboard {
-    padding: 16px;
-  }
+  .laboratory-dashboard { padding: 16px; }
 
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
+  .stats-grid { grid-template-columns: 1fr; }
 
-  .header-content h1 {
-    font-size: 1.25rem;
-  }
+  .header-content h1 { font-size: 1.25rem; }
 
-  .dashboard-content {
-    gap: 16px;
-  }
+  .laboratory-dashboard-content { gap: 16px; }
 
-  .filter-tabs {
-    gap: 6px;
-  }
+  .filter-tabs { gap: 6px; }
 
   .filter-tab {
     padding: 7px 12px;
